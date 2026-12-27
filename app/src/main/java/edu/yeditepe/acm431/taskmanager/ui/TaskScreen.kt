@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -85,6 +86,11 @@ fun TaskScreenContent(
                 Button(
                     onClick = {
                         // TODO Q2-1: Trim and validate taskTitle.
+                        val title = taskTitle.trim()
+                        if (title.isNotBlank()) {
+                            onAddTask(title)
+                            taskTitle = ""
+                        }
                         // If it is not blank, call onAddTask(...) and clear the field.
                     }
                 ) {
@@ -101,52 +107,64 @@ fun TaskScreenContent(
                 }
 
                 uiState.tasks.isEmpty() -> {
-                    // TODO Q5-2: Display a helpful message that there are no tasks.
+                    Text("No tasks available.")
                 }
-
-                Text("No tasks available.")
 
 
                 else -> {
                     // TODO Q1-1: Display uiState.tasks in a LazyColumn.
-                    // Reuse TaskItem for every row.
+
                     // TODO Q2-2: Pass a callback that calls
-                    // onTaskCompletionChange(task.id, newCompletionValue).
+                    // onTaskCompletionChange(task.id, newCompletionValue)
+                    LazyColumn {
+                        items(uiState.tasks, key = { it.id }) { task ->
+                            TaskItem(task = task) { newCompletionValue ->
+                                onTaskCompletionChange(task.id, newCompletionValue)
+
+
+                            }
+                        }
+                    }
+                }
+            }
+
+            @Preview(showBackground = true, name = "Task Manager - Sample Tasks")
+            @Composable
+            fun TaskScreenPreview() {
+                val previewTasks = listOf(
+                    Task(
+                        id = 1,
+                        title = "Prepare lecture slides",
+                        description = "Review the Compose material for next week",
+                        isCompleted = false
+                    ),
+                    Task(
+                        id = 2,
+                        title = "Complete programming assignment",
+                        description = "Implement the repository and ViewModel methods",
+                        isCompleted = true
+                    ),
+                    Task(
+                        id = 3,
+                        title = "Submit project",
+                        description = "Push the final version to GitHub",
+                        isCompleted = false
+                    )
+                )
+
+                TaskManagerTheme {
+                    TaskScreenContent(
+                        uiState = TaskUiState(tasks = previewTasks, isLoading = false),
+                        onAddTask = {},
+                        onTaskCompletionChange = { _, _ -> }
+                    )
                 }
             }
         }
     }
 }
 
-@Preview(showBackground = true, name = "Task Manager - Sample Tasks")
-@Composable
-fun TaskScreenPreview() {
-    val previewTasks = listOf(
-        Task(
-            id = 1,
-            title = "Prepare lecture slides",
-            description = "Review the Compose material for next week",
-            isCompleted = false
-        ),
-        Task(
-            id = 2,
-            title = "Complete programming assignment",
-            description = "Implement the repository and ViewModel methods",
-            isCompleted = true
-        ),
-        Task(
-            id = 3,
-            title = "Submit project",
-            description = "Push the final version to GitHub",
-            isCompleted = false
-        )
-    )
 
-    TaskManagerTheme {
-        TaskScreenContent(
-            uiState = TaskUiState(tasks = previewTasks, isLoading = false),
-            onAddTask = {},
-            onTaskCompletionChange = { _, _ -> }
-        )
-    }
-}
+
+
+
